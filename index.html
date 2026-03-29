@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Blossom AI</title>
+
+<style>
+body {
+margin: 0;
+font-family: 'Segoe UI', sans-serif;
+background: linear-gradient(135deg, #ffffff, #ffe4ec);
+}
+
+/* HOME */
+.home {
+text-align: center;
+margin-top: 100px;
+}
+
+.title {
+font-size: 32px;
+color: #ff69b4;
+font-weight: bold;
+}
+
+.subtitle {
+color: gray;
+}
+
+.question {
+font-size: 26px;
+margin-top: 15px;
+}
+
+/* CHAT */
+.chat-box {
+display: none;
+padding: 10px;
+height: 70vh;
+overflow-y: auto;
+}
+
+.bot, .user {
+margin: 10px;
+padding: 12px;
+border-radius: 14px;
+max-width: 75%;
+}
+
+.bot { background: #ffe4ec; }
+.user { background: #ff69b4; color: white; margin-left: auto; }
+
+/* CARD */
+.card {
+background: #fff0f5;
+padding: 12px;
+margin-top: 10px;
+border-left: 4px solid #ff69b4;
+border-radius: 12px;
+transition: 0.3s;
+}
+
+.card:hover {
+transform: translateY(-5px);
+box-shadow: 0 8px 20px rgba(255,105,180,0.3);
+}
+
+/* buttons */
+.actions {
+margin-top: 8px;
+}
+
+.actions a {
+text-decoration: none;
+margin-right: 10px;
+font-size: 13px;
+color: #ff69b4;
+font-weight: bold;
+}
+
+/* INPUT */
+.input-bar {
+position: fixed;
+bottom: 0;
+width: 100%;
+display: flex;
+justify-content: center;
+padding: 10px;
+}
+
+.input-box {
+width: 90%;
+background: #f3f3f3;
+border-radius: 25px;
+display: flex;
+}
+
+input {
+flex: 1;
+border: none;
+padding: 12px;
+background: transparent;
+}
+
+button.send {
+background: #ff69b4;
+color: white;
+border: none;
+border-radius: 50%;
+padding: 12px;
+}
+
+/* typing dots */
+.typing::after {
+content: "...";
+animation: blink 1s infinite;
+}
+
+@keyframes blink {
+0% {opacity:0;}
+50% {opacity:1;}
+100% {opacity:0;}
+}
+</style>
+</head>
+
+<body>
+
+<!-- HOME -->
+<div id="home" class="home">
+<div class="title">🌸 Blossom AI</div>
+<div class="subtitle">Flower Boutique Assistant</div>
+<div class="question">Find the perfect boutique 💗</div>
+</div>
+
+<!-- CHAT -->
+<div id="chatBox" class="chat-box"></div>
+
+<!-- INPUT -->
+<div class="input-bar">
+<div class="input-box">
+<input id="input" placeholder="Ask about flower boutiques...">
+<button class="send" onclick="send()">➤</button>
+</div>
+</div>
+
+<script>
+const cities = ["chennai","madurai","coimbatore"];
+
+const names = [
+"Blossom Threads","Petal Couture","Rose Aura Boutique","Floral Vibe Studio",
+"Lily Lane Boutique","Bloom Fashion House","Tulip Trends","Orchid Style",
+"Garden Glam","Flora Chic","Petal Palace","Rosewood Boutique",
+"Bloom Boutique","Flower Craft Studio","Lavender Look","Spring Style",
+"Petal Point","Elegant Bloom","Flower Vogue","Soft Petals"
+];
+
+function generate(city){
+let arr=[];
+for(let i=0;i<20;i++){
+arr.push({
+name:names[i]+" "+city,
+rating:(4+Math.random()).toFixed(1),
+time:(10+i%3)+"AM - "+(8+i%3)+"PM",
+offer:i%2?"20% OFF":"Flat ₹500 OFF",
+contact:"9"+Math.floor(100000000+Math.random()*900000000)
+});
+}
+return arr;
+}
+
+let data={};
+cities.forEach(c=>data[c]=generate(c));
+
+function send(){
+let input=document.getElementById("input").value.toLowerCase();
+let box=document.getElementById("chatBox");
+
+if(!input) return;
+
+document.getElementById("home").style.display="none";
+box.style.display="block";
+
+box.innerHTML += `<div class="user">${input}</div>`;
+
+let typing=document.createElement("div");
+typing.className="bot typing";
+typing.innerText="Finding boutiques";
+box.appendChild(typing);
+
+setTimeout(()=>{
+typing.remove();
+
+let res="";
+let city=cities.find(c=>input.includes(c));
+
+if(input.includes("top") && city){
+let sorted=data[city].sort((a,b)=>b.rating-a.rating);
+res=`⭐ Top flower boutiques in ${city}:<br>`;
+sorted.slice(0,5).forEach(b=>res+=card(b));
+}
+
+else if(city){
+res=`🌸 Best flower boutiques in ${city}:<br>`;
+data[city].forEach(b=>res+=card(b));
+}
+
+else if(input.includes("india")){
+res="🌍 Popular boutiques in India:<br>";
+cities.forEach(c=>{
+res+=`<b>${c}</b><br>`;
+data[c].slice(0,3).forEach(b=>res+=card(b));
+});
+}
+
+else{
+res="🤖 Try: flower boutiques in Chennai";
+}
+
+box.innerHTML += `<div class="bot">${res}</div>`;
+box.scrollTop=box.scrollHeight;
+
+},800);
+
+document.getElementById("input").value="";
+}
+
+function card(b){
+return `
+<div class="card">
+🌸 ${b.name}<br>
+⭐ ${b.rating}<br>
+🕒 ${b.time}<br>
+🎉 ${b.offer}<br>
+📞 <a href="tel:${b.contact}">${b.contact}</a>
+
+<div class="actions">
+<a href="https://wa.me/91${b.contact}" target="_blank">💬 WhatsApp</a>
+</div>
+</div>`;
+}
+</script>
+
+</body>
+</html>
