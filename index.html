@@ -1,245 +1,974 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<title>Blossom AI</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blossom - Luxury Florals</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      user-select: none;
+    }
 
-<style>
-body {
-margin: 0;
-font-family: 'Segoe UI', sans-serif;
-background: linear-gradient(135deg, #ffffff, #ffe4ec);
-}
+    body {
+      background: #111;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 20px;
+      overflow-x: hidden;
+      color: #1a1a1a;
+      transition: background 0.4s ease;
+    }
 
-/* HOME */
-.home {
-text-align: center;
-margin-top: 100px;
-}
+    /* Background Styles per tab */
+    body.bg-home {
+      background: linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)), 
+                  url('https://images.unsplash.com/photo-1508610048659-a06b669e3321?q=80&w=1600&auto=format&fit=crop') center/cover no-repeat fixed;
+    }
 
-.title {
-font-size: 32px;
-color: #ff69b4;
-font-weight: bold;
-}
+    body.bg-studio {
+      background: linear-gradient(135deg, #fce4ec 0%, #f3e5f5 50%, #fbe9e7 100%);
+    }
 
-.subtitle {
-color: gray;
-}
+    body.bg-dark {
+      background: #3e3d3e;
+    }
 
-.question {
-font-size: 26px;
-margin-top: 15px;
-}
+    body.bg-gallery {
+      background: #2a2a2a url('https://images.unsplash.com/photo-1543466835-00a7907e9de1?q=80&w=1600&auto=format&fit=crop') center/cover no-repeat fixed;
+    }
 
-/* CHAT */
-.chat-box {
-display: none;
-padding: 10px;
-height: 70vh;
-overflow-y: auto;
-}
+    /* Navigation Bar */
+    .navbar {
+      background: rgba(235, 230, 230, 0.85);
+      backdrop-filter: blur(12px);
+      padding: 10px 30px;
+      border-radius: 40px;
+      display: flex;
+      align-items: center;
+      gap: 30px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+      z-index: 100;
+      margin-bottom: 25px;
+    }
 
-.bot, .user {
-margin: 10px;
-padding: 12px;
-border-radius: 14px;
-max-width: 75%;
-}
+    .brand {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: 24px;
+      color: #111;
+      margin-right: 10px;
+    }
 
-.bot { background: #ffe4ec; }
-.user { background: #ff69b4; color: white; margin-left: auto; }
+    .nav-links {
+      display: flex;
+      gap: 20px;
+      list-style: none;
+    }
 
-/* CARD */
-.card {
-background: #fff0f5;
-padding: 12px;
-margin-top: 10px;
-border-left: 4px solid #ff69b4;
-border-radius: 12px;
-transition: 0.3s;
-}
+    .nav-item {
+      font-size: 13px;
+      font-weight: 600;
+      color: #666;
+      cursor: pointer;
+      transition: color 0.2s ease;
+    }
 
-.card:hover {
-transform: translateY(-5px);
-box-shadow: 0 8px 20px rgba(255,105,180,0.3);
-}
+    .nav-item:hover, .nav-item.active {
+      color: #e91e63;
+    }
 
-/* buttons */
-.actions {
-margin-top: 8px;
-}
+    /* Sections */
+    .view-section {
+      display: none;
+      width: 100%;
+      max-width: 1100px;
+      animation: fadeIn 0.4s ease forwards;
+    }
 
-.actions a {
-text-decoration: none;
-margin-right: 10px;
-font-size: 13px;
-color: #ff69b4;
-font-weight: bold;
-}
+    .view-section.active {
+      display: flex;
+    }
 
-/* INPUT */
-.input-bar {
-position: fixed;
-bottom: 0;
-width: 100%;
-display: flex;
-justify-content: center;
-padding: 10px;
-}
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
-.input-box {
-width: 90%;
-background: #f3f3f3;
-border-radius: 25px;
-display: flex;
-}
+    /* HOME VIEW - HERO CARD */
+    .home-container {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding-top: 40px;
+    }
 
-input {
-flex: 1;
-border: none;
-padding: 12px;
-background: transparent;
-}
+    .hero-card {
+      background: rgba(230, 235, 235, 0.75);
+      backdrop-filter: blur(25px);
+      -webkit-backdrop-filter: blur(25px);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      border-radius: 45px;
+      padding: 60px 80px;
+      text-align: center;
+      width: 100%;
+      max-width: 650px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
 
-button.send {
-background: #ff69b4;
-color: white;
-border: none;
-border-radius: 50%;
-padding: 12px;
-}
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: 80px;
+      color: #000;
+      line-height: 1;
+      margin-bottom: 12px;
+    }
 
-/* typing dots */
-.typing::after {
-content: "...";
-animation: blink 1s infinite;
-}
+    .hero-subtitle {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      color: #444;
+      text-transform: uppercase;
+      margin-bottom: 45px;
+    }
 
-@keyframes blink {
-0% {opacity:0;}
-50% {opacity:1;}
-100% {opacity:0;}
-}
-</style>
+    .hero-btn-group {
+      display: flex;
+      gap: 20px;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .hero-btn {
+      padding: 16px 28px;
+      border-radius: 30px;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .hero-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+
+    .btn-dark {
+      background: #1c1a1a;
+      color: #fff;
+    }
+
+    .btn-light {
+      background: #ffffff;
+      color: #111;
+    }
+
+    /* Glass Panels for Studio */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(25px);
+      -webkit-backdrop-filter: blur(25px);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      border-radius: 45px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.05);
+    }
+
+    /* STUDIO VIEW */
+    .studio-container {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 25px;
+      width: 100%;
+    }
+
+    .preview-box {
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      position: relative;
+      min-height: 520px;
+    }
+
+    .vase-container {
+      width: 220px;
+      height: 240px;
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: 10px 10px 60px 60px;
+      position: relative;
+      z-index: 2;
+      box-shadow: inset 0 0 20px rgba(255,255,255,0.8), 0 10px 25px rgba(0,0,0,0.05);
+    }
+
+    .bouquet-area {
+      position: absolute;
+      bottom: 180px;
+      width: 260px;
+      height: 250px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      z-index: 1;
+    }
+
+    .bouquet-area span {
+      font-size: 40px;
+      animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0); }
+      100% { transform: scale(1); }
+    }
+
+    .note-tag {
+      position: absolute;
+      top: 140px;
+      background: #fffdf0;
+      border-left: 4px solid #ff4081;
+      padding: 12px 18px;
+      border-radius: 4px;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.06);
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 14px;
+      max-width: 200px;
+      word-wrap: break-word;
+      z-index: 3;
+    }
+
+    .controls-box {
+      padding: 35px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .studio-title {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 32px;
+      font-weight: 700;
+    }
+
+    .flower-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+    }
+
+    .flower-btn {
+      background: rgba(255,255,255,0.7);
+      border: none;
+      border-radius: 12px;
+      height: 48px;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .flower-btn:hover {
+      background: #ffffff;
+      transform: translateY(-2px);
+    }
+
+    .note-input {
+      width: 100%;
+      height: 90px;
+      background: rgba(255,255,255,0.7);
+      border: 1px solid rgba(255,255,255,0.9);
+      border-radius: 18px;
+      padding: 15px;
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 15px;
+      outline: none;
+      resize: none;
+    }
+
+    .toggle-group {
+      display: flex;
+      background: rgba(255, 255, 255, 0.5);
+      padding: 4px;
+      border-radius: 30px;
+      gap: 4px;
+    }
+
+    .toggle-btn {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 25px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      background: transparent;
+      color: #555;
+      transition: all 0.3s ease;
+    }
+
+    .toggle-btn.active {
+      background: #ff4081;
+      color: white;
+      box-shadow: 0 4px 15px rgba(255, 64, 129, 0.3);
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 20px;
+      border: none;
+      background: rgba(255,255,255,0.7);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 18px;
+      background: #1c1a1a;
+      color: white;
+      border: none;
+      border-radius: 30px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+      transition: background 0.2s ease;
+    }
+
+    .primary-btn:hover {
+      background: #000;
+    }
+
+    /* SEARCH / BOUTIQUES VIEW */
+    .search-container {
+      display: grid;
+      grid-template-columns: 80px 1fr 1.2fr;
+      gap: 20px;
+      width: 100%;
+    }
+
+    .state-sidebar {
+      background: rgba(235, 230, 230, 0.6);
+      border-radius: 30px;
+      padding: 20px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .state-item {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #888;
+      cursor: pointer;
+    }
+
+    .state-item.active {
+      color: #ff4081;
+    }
+
+    .boutique-list-card {
+      background: rgba(220, 220, 220, 0.7);
+      border-radius: 35px;
+      padding: 25px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .search-bar {
+      background: #fff;
+      border-radius: 20px;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: #888;
+    }
+
+    .search-bar input {
+      border: none;
+      outline: none;
+      width: 100%;
+      font-size: 13px;
+    }
+
+    .shop-item {
+      background: #f7f7f7;
+      padding: 15px 20px;
+      border-radius: 25px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .shop-info {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .shop-icon {
+      font-size: 22px;
+    }
+
+    .shop-name {
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .shop-loc {
+      font-size: 10px;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .action-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .circle-icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #eee;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .map-card {
+      background: #fff;
+      border-radius: 35px;
+      overflow: hidden;
+      position: relative;
+      min-height: 450px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    .map-card iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    /* GALLERY VIEW */
+    .gallery-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+    }
+
+    .gallery-title {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 50px;
+      color: #fff;
+      text-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      text-align: center;
+    }
+
+    .gallery-subtitle {
+      color: #ccc;
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 40px;
+    }
+
+    .gallery-card {
+      background: rgba(220, 220, 220, 0.75);
+      backdrop-filter: blur(15px);
+      border-radius: 40px;
+      padding: 30px 40px;
+      width: 320px;
+      position: relative;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    }
+
+    .card-date {
+      color: #e91e63;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .card-price {
+      position: absolute;
+      right: 40px;
+      top: 30px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .card-design-title {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 22px;
+      margin-top: 20px;
+    }
+
+    /* MODALS */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #cfcfcf;
+      width: 380px;
+      border-radius: 40px;
+      padding: 35px 30px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+      position: relative;
+    }
+
+    .shield-badge {
+      width: 45px;
+      height: 45px;
+      background: #ff4081;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 20px;
+      box-shadow: 0 5px 15px rgba(255,64,129,0.4);
+    }
+
+    .payment-option {
+      width: 100%;
+      background: #fff;
+      padding: 16px 20px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+
+    .payment-option.selected {
+      border-color: #ff4081;
+    }
+
+    .pay-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .radio-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid #ccc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .payment-option.selected .radio-dot {
+      border-color: #ff4081;
+    }
+
+    .payment-option.selected .radio-dot::after {
+      content: '';
+      width: 8px;
+      height: 8px;
+      background: #ff4081;
+      border-radius: 50%;
+    }
+
+    .back-btn {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #666;
+      cursor: pointer;
+      margin-top: 5px;
+    }
+
+    .win-watermark {
+      position: fixed;
+      bottom: 15px;
+      right: 20px;
+      color: rgba(255,255,255,0.3);
+      font-size: 12px;
+      pointer-events: none;
+      text-align: right;
+      z-index: 9999;
+    }
+  </style>
 </head>
+<body class="bg-home">
 
-<body>
+  <!-- NAVIGATION BAR -->
+  <nav class="navbar">
+    <div class="brand">Blossom</div>
+    <ul class="nav-links">
+      <li id="nav-home" class="nav-item active" onclick="switchTab('home')">Home</li>
+      <li id="nav-boutiques" class="nav-item" onclick="switchTab('boutiques')">Boutiques</li>
+      <li id="nav-studio" class="nav-item" onclick="switchTab('studio')">Studio</li>
+      <li id="nav-gallery" class="nav-item" onclick="switchTab('gallery')">Collection</li>
+    </ul>
+  </nav>
 
-<!-- HOME -->
-<div id="home" class="home">
-<div class="title">🌸 Blossom AI</div>
-<div class="subtitle">Flower Boutique Assistant</div>
-<div class="question">Find the perfect boutique 💗</div>
-</div>
+  <!-- VIEW 1: HOME LANDING SCREEN -->
+  <div id="view-home" class="view-section active">
+    <div class="home-container">
+      <div class="hero-card">
+        <h1 class="hero-title">Blossom</h1>
+        <p class="hero-subtitle">Luxury Florals • Across India</p>
 
-<!-- CHAT -->
-<div id="chatBox" class="chat-box"></div>
+        <div class="hero-btn-group">
+          <button class="hero-btn btn-dark" onclick="switchTab('boutiques')">
+            🔍 Find Boutique
+          </button>
+          <button class="hero-btn btn-light" onclick="switchTab('studio')">
+            🎨 Create Bouquet
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
-<!-- INPUT -->
-<div class="input-bar">
-<div class="input-box">
-<input id="input" placeholder="Ask about flower boutiques...">
-<button class="send" onclick="send()">➤</button>
-</div>
-</div>
+  <!-- VIEW 2: CURATION STUDIO -->
+  <div id="view-studio" class="view-section">
+    <div class="studio-container">
+      
+      <!-- Visualizer Card -->
+      <div class="glass-card preview-box">
+        <div id="note-tag" class="note-tag" style="display: none;">"Write a note..."</div>
+        <div id="bouquet-area" class="bouquet-area"></div>
+        <div class="vase-container"></div>
+      </div>
 
-<script>
-const cities = ["chennai","madurai","coimbatore"];
+      <!-- Controls Card -->
+      <div class="glass-card controls-box">
+        <h1 class="studio-title">Curation Studio</h1>
 
-const names = [
-"Blossom Threads","Petal Couture","Rose Aura Boutique","Floral Vibe Studio",
-"Lily Lane Boutique","Bloom Fashion House","Tulip Trends","Orchid Style",
-"Garden Glam","Flora Chic","Petal Palace","Rosewood Boutique",
-"Bloom Boutique","Flower Craft Studio","Lavender Look","Spring Style",
-"Petal Point","Elegant Bloom","Flower Vogue","Soft Petals"
-];
+        <div class="flower-grid">
+          <button class="flower-btn" onclick="addFlower('💐')">💐</button>
+          <button class="flower-btn" onclick="addFlower('🌹')">🌹</button>
+          <button class="flower-btn" onclick="addFlower('🌷')">🌷</button>
+          <button class="flower-btn" onclick="addFlower('🌺')">🌺</button>
+          <button class="flower-btn" onclick="addFlower('🌸')">🌸</button>
+          <button class="flower-btn" onclick="addFlower('🌼')">🌼</button>
+          <button class="flower-btn" onclick="addFlower('🌻')">🌻</button>
+        </div>
 
-function generate(city){
-let arr=[];
-for(let i=0;i<20;i++){
-arr.push({
-name:names[i]+" "+city,
-rating:(4+Math.random()).toFixed(1),
-time:(10+i%3)+"AM - "+(8+i%3)+"PM",
-offer:i%2?"20% OFF":"Flat ₹500 OFF",
-contact:"9"+Math.floor(100000000+Math.random()*900000000)
-});
-}
-return arr;
-}
+        <textarea id="note-text" class="note-input" placeholder="Write a note..." oninput="updateNote()"></textarea>
 
-let data={};
-cities.forEach(c=>data[c]=generate(c));
+        <div class="toggle-group">
+          <button id="btn-digi" class="toggle-btn" onclick="setDelivery('digi')">DIGI-EMAIL (FREE)</button>
+          <button id="btn-home" class="toggle-btn active" onclick="setDelivery('home')">HOME DELIVERY</button>
+        </div>
 
-function send(){
-let input=document.getElementById("input").value.toLowerCase();
-let box=document.getElementById("chatBox");
+        <div id="delivery-input-container">
+          <input id="delivery-address" type="text" class="input-field" placeholder="Delivery Address">
+        </div>
 
-if(!input) return;
+        <button id="checkout-btn" class="primary-btn" onclick="openCheckout()">Checkout (₹500)</button>
+      </div>
 
-document.getElementById("home").style.display="none";
-box.style.display="block";
+    </div>
+  </div>
 
-box.innerHTML += `<div class="user">${input}</div>`;
+  <!-- VIEW 3: BOUTIQUES SEARCH MAP -->
+  <div id="view-boutiques" class="view-section">
+    <div class="search-container">
+      
+      <div class="state-sidebar">
+        <span class="state-item active">INDIA</span>
+        <span class="state-item">TAMIL NADU</span>
+        <span class="state-item">KERALA</span>
+        <span class="state-item">DELHI</span>
+      </div>
 
-let typing=document.createElement("div");
-typing.className="bot typing";
-typing.innerText="Finding boutiques";
-box.appendChild(typing);
+      <div class="boutique-list-card">
+        <div class="search-bar">
+          🔍 <input type="text" placeholder="Search city or boutique...">
+        </div>
 
-setTimeout(()=>{
-typing.remove();
+        <div class="shop-item">
+          <div class="shop-info">
+            <span class="shop-icon">🌹</span>
+            <div>
+              <div class="shop-name">The Rose Studio</div>
+              <div class="shop-loc">Mumbai • Maharashtra</div>
+            </div>
+          </div>
+          <div class="action-btns">
+            <div class="circle-icon-btn">💬</div>
+            <div class="circle-icon-btn">📞</div>
+          </div>
+        </div>
 
-let res="";
-let city=cities.find(c=>input.includes(c));
+        <div class="shop-item">
+          <div class="shop-info">
+            <span class="shop-icon">🌷</span>
+            <div>
+              <div class="shop-name">Kochi Petals</div>
+              <div class="shop-loc">Kochi • Kerala</div>
+            </div>
+          </div>
+          <div class="action-btns">
+            <div class="circle-icon-btn">💬</div>
+            <div class="circle-icon-btn">📞</div>
+          </div>
+        </div>
 
-if(input.includes("top") && city){
-let sorted=data[city].sort((a,b)=>b.rating-a.rating);
-res=`⭐ Top flower boutiques in ${city}:<br>`;
-sorted.slice(0,5).forEach(b=>res+=card(b));
-}
+        <div class="shop-item">
+          <div class="shop-info">
+            <span class="shop-icon">🌸</span>
+            <div>
+              <div class="shop-name">Chennai Garden</div>
+              <div class="shop-loc">Chennai • Tamil Nadu</div>
+            </div>
+          </div>
+          <div class="action-btns">
+            <div class="circle-icon-btn">💬</div>
+            <div class="circle-icon-btn">📞</div>
+          </div>
+        </div>
+      </div>
 
-else if(city){
-res=`🌸 Best flower boutiques in ${city}:<br>`;
-data[city].forEach(b=>res+=card(b));
-}
+      <div class="map-card">
+        <iframe src="https://maps.google.com/maps?q=Kochi,Kerala&t=&z=13&ie=UTF8&iwloc=&output=embed"></iframe>
+      </div>
 
-else if(input.includes("india")){
-res="🌍 Popular boutiques in India:<br>";
-cities.forEach(c=>{
-res+=`<b>${c}</b><br>`;
-data[c].slice(0,3).forEach(b=>res+=card(b));
-});
-}
+    </div>
+  </div>
 
-else{
-res="🤖 Try: flower boutiques in Chennai";
-}
+  <!-- VIEW 4: GALLERY VIEW -->
+  <div id="view-gallery" class="view-section">
+    <div class="gallery-container">
+      <h1 class="gallery-title">Gallery</h1>
+      <p class="gallery-subtitle">Saved Bouquets & Search History</p>
 
-box.innerHTML += `<div class="bot">${res}</div>`;
-box.scrollTop=box.scrollHeight;
+      <div class="gallery-card">
+        <div class="card-date">4/8/2026</div>
+        <div class="card-price">₹500</div>
+        <div class="card-design-title">"Design"</div>
+      </div>
+    </div>
+  </div>
 
-},800);
+  <!-- MODAL: CHECKOUT -->
+  <div id="checkout-modal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="shield-badge">🛡️</div>
+      <h3 style="font-weight:700;">Checkout</h3>
+      <p style="font-size:12px; color:#666; margin-top:-10px;">Select your payment method</p>
 
-document.getElementById("input").value="";
-}
+      <div class="payment-option selected" onclick="selectPayOption(this)">
+        <div class="pay-left">
+          <span>💳</span> UPI / GPay / PhonePe
+        </div>
+        <div class="radio-dot"></div>
+      </div>
 
-function card(b){
-return `
-<div class="card">
-🌸 ${b.name}<br>
-⭐ ${b.rating}<br>
-🕒 ${b.time}<br>
-🎉 ${b.offer}<br>
-📞 <a href="tel:${b.contact}">${b.contact}</a>
+      <div class="payment-option" onclick="selectPayOption(this)">
+        <div class="pay-left">
+          <span>🚚</span> Cash on Delivery
+        </div>
+        <div class="radio-dot"></div>
+      </div>
 
-<div class="actions">
-<a href="https://wa.me/91${b.contact}" target="_blank">💬 WhatsApp</a>
-</div>
-</div>`;
-}
-</script>
+      <button class="primary-btn" style="margin-top:10px;" onclick="proceedPayment()">Pay ₹500</button>
+      <div class="back-btn" onclick="closeModal('checkout-modal')">BACK</div>
+    </div>
+  </div>
 
+  <!-- MODAL: SECURE UPI POPUP -->
+  <div id="upi-modal" class="modal-overlay">
+    <div class="modal-box">
+      <h3 style="font-weight:700; margin-bottom: 10px;">Secure UPI</h3>
+
+      <div class="payment-option selected" style="width:100%;">
+        <div class="pay-left">
+          <span>💳</span> UPI / PhonePe
+        </div>
+      </div>
+
+      <button class="primary-btn" style="margin-top:15px;" onclick="finishPayment()">Pay Now</button>
+    </div>
+  </div>
+
+  <!-- MODAL: SUCCESS CONFIRMATION -->
+  <div id="success-modal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="shield-badge" style="background:#2ec4b6;">✓</div>
+      <h2 style="font-family:'Playfair Display', serif; font-style:italic;">Order Confirmed!</h2>
+      <p style="font-size:12px; color:#555; text-align:center;">Your bouquet is being prepared with care.</p>
+      <button class="primary-btn" onclick="resetAll()">Return Home</button>
+    </div>
+  </div>
+
+  <!-- Watermark -->
+  <div class="win-watermark">
+    Activate Windows<br>Go to PC settings to activate Windows.
+  </div>
+
+  <script>
+    let flowerCount = 0;
+
+    function switchTab(tab) {
+      // Hide all tabs
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+
+      const body = document.body;
+      body.className = '';
+
+      if (tab === 'home') {
+        document.getElementById('view-home').classList.add('active');
+        document.getElementById('nav-home').classList.add('active');
+        body.classList.add('bg-home');
+      } else if (tab === 'studio') {
+        document.getElementById('view-studio').classList.add('active');
+        document.getElementById('nav-studio').classList.add('active');
+        body.classList.add('bg-studio');
+      } else if (tab === 'boutiques') {
+        document.getElementById('view-boutiques').classList.add('active');
+        document.getElementById('nav-boutiques').classList.add('active');
+        body.classList.add('bg-dark');
+      } else if (tab === 'gallery') {
+        document.getElementById('view-gallery').classList.add('active');
+        document.getElementById('nav-gallery').classList.add('active');
+        body.classList.add('bg-gallery');
+      }
+    }
+
+    function addFlower(emoji) {
+      if (flowerCount >= 12) return;
+      const bouquetArea = document.getElementById('bouquet-area');
+      const flower = document.createElement('span');
+      flower.innerText = emoji;
+      bouquetArea.appendChild(flower);
+      flowerCount++;
+    }
+
+    function updateNote() {
+      const text = document.getElementById('note-text').value;
+      const noteTag = document.getElementById('note-tag');
+      if (text.trim() !== "") {
+        noteTag.style.display = "block";
+        noteTag.innerText = `"${text}"`;
+      } else {
+        noteTag.style.display = "none";
+      }
+    }
+
+    function setDelivery(mode) {
+      const btnDigi = document.getElementById('btn-digi');
+      const btnHome = document.getElementById('btn-home');
+      const inputContainer = document.getElementById('delivery-input-container');
+      const checkoutBtn = document.getElementById('checkout-btn');
+
+      if (mode === 'digi') {
+        btnDigi.classList.add('active');
+        btnHome.classList.remove('active');
+        inputContainer.innerHTML = `<input type="email" class="input-field" placeholder="Recipient Email">`;
+        checkoutBtn.innerText = "Place Order ( ₹ 0 )";
+      } else {
+        btnHome.classList.add('active');
+        btnDigi.classList.remove('active');
+        inputContainer.innerHTML = `<input type="text" class="input-field" placeholder="Delivery Address">`;
+        checkoutBtn.innerText = "Checkout (₹500)";
+      }
+    }
+
+    function openCheckout() {
+      document.getElementById('checkout-modal').classList.add('active');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('active');
+    }
+
+    function selectPayOption(element) {
+      document.querySelectorAll('.payment-option').forEach(el => el.classList.remove('selected'));
+      element.classList.add('selected');
+    }
+
+    function proceedPayment() {
+      closeModal('checkout-modal');
+      document.getElementById('upi-modal').classList.add('active');
+    }
+
+    function finishPayment() {
+      closeModal('upi-modal');
+      document.getElementById('success-modal').classList.add('active');
+    }
+
+    function resetAll() {
+      closeModal('success-modal');
+      document.getElementById('bouquet-area').innerHTML = '';
+      document.getElementById('note-text').value = '';
+      document.getElementById('note-tag').style.display = 'none';
+      flowerCount = 0;
+      switchTab('home');
+    }
+  </script>
 </body>
 </html>
